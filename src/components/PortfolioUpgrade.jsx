@@ -1,3 +1,4 @@
+import ProjectExperience from "../crimson/ProjectExperience";
 import { motion } from "framer-motion";
 import InteractiveTilt from "./InteractiveTilt";
 
@@ -55,8 +56,8 @@ const languagesData = [
 export default function PortfolioUpgrade() {
   return (
     <>
+      <ProjectExperience />
       <EducationSection />
-      <ProjectShowcaseSection />
       <ExperienceSection />
       <CertificationsSection />
       <LanguagesSection />
@@ -215,103 +216,6 @@ function EducationSection() {
         </div>
       </div>
     </section>
-  );
-}
-
-function ProjectShowcaseSection() {
-  return (
-    <section id="projects" className="section-spotlight relative overflow-hidden px-6 py-24 sm:px-10 lg:px-16">
-      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div className="absolute top-4 left-1/3 h-44 w-44 rounded-full bg-cyan-500/10 blur-3xl" />
-        <div className="absolute bottom-10 right-1/4 h-48 w-48 rounded-full bg-violet-500/10 blur-3xl" />
-      </div>
-
-      <div className="mx-auto max-w-7xl">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-12"
-        >
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <h2 className="text-4xl font-bold text-white md:text-5xl lg:text-6xl">Projects</h2>
-            </div>
-          </div>
-        </motion.div>
-
-        <InteractiveTilt
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.7 }}
-          whileHover={{ y: -10 }}
-          className="group relative overflow-hidden rounded-[44px] border border-cyan-500/15 bg-[#041127]/95 p-8 shadow-2xl shadow-cyan-500/10 backdrop-blur-3xl"
-          maxTilt={8}
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.16),transparent_18%),radial-gradient(circle_at_bottom_right,_rgba(168,85,247,0.14),transparent_18%)] opacity-40 pointer-events-none" />
-          <div className="absolute -left-16 top-12 h-36 w-36 rounded-full bg-cyan-500/10 blur-3xl opacity-70" />
-          <div className="absolute right-10 bottom-20 h-28 w-28 rounded-full bg-violet-500/10 blur-3xl opacity-75" />
-          <div className="relative z-10 grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="space-y-6">
-              <span className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-slate-950/70 px-4 py-2 text-xs uppercase tracking-[0.28em] text-sky-200">
-                Academic Major Project
-              </span>
-              <h3 className="text-3xl font-bold text-white">IoT-enabled GST compliance for small businesses</h3>
-              <p className="max-w-xl text-slate-300 leading-relaxed">
-                Developed an IoT-based GST compliance system with OCR invoice extraction, Firebase sync, ESP32-CAM scanning and Android integration for faster business audit readiness.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="rounded-3xl border border-cyan-500/10 bg-[#06112e]/80 p-5 text-slate-300">
-                  <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Timeline</p>
-                  <p className="mt-2 text-xl font-semibold text-white">2025 – 2026</p>
-                </div>
-                <div className="rounded-3xl border border-violet-500/10 bg-[#06112e]/80 p-5 text-slate-300">
-                  <p className="text-sm uppercase tracking-[0.28em] text-slate-400">Type</p>
-                  <p className="mt-2 text-xl font-semibold text-white">Academic Major Project</p>
-                </div>
-              </div>
-            </div>
-            <div className="space-y-6">
-              <div className="rounded-[32px] border border-cyan-500/15 bg-[#06122d]/90 p-6 backdrop-blur-xl shadow-inner shadow-slate-950/20">
-                <p className="text-sm uppercase tracking-[0.28em] text-sky-300">Tech Stack</p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {["HTML", "CSS", "JavaScript", "Firebase", "ESP32-CAM", "OCR"].map((tech) => (
-                    <span key={tech} className="skill-pill">{tech}</span>
-                  ))}
-                </div>
-              </div>
-              <div className="rounded-[32px] border border-cyan-500/15 bg-[#06122d]/90 p-6 backdrop-blur-xl shadow-inner shadow-slate-950/20">
-                <p className="text-sm uppercase tracking-[0.28em] text-sky-300">Project Stats</p>
-                <div className="mt-5 grid gap-3">
-                  <StatBadge label="OCR Accuracy" value="93%" />
-                  <StatBadge label="Realtime Alerts" value="24/7" />
-                  <StatBadge label="Device Sync" value="ESP32-CAM" />
-                </div>
-              </div>
-              <motion.a
-                href="https://github.com/kisnn22/gst-compliance-system"
-                target="_blank"
-                rel="noopener noreferrer"
-                whileHover={{ scale: 1.02 }}
-                className="inline-flex w-full items-center justify-center rounded-full bg-gradient-to-r from-sky-500 to-cyan-500 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-500/30 transition-all duration-300"
-              >
-                View Project
-              </motion.a>
-            </div>
-          </div>
-        </InteractiveTilt>
-      </div>
-    </section>
-  );
-}
-
-function StatBadge({ label, value }) {
-  return (
-    <div className="flex items-center justify-between rounded-3xl border border-cyan-500/10 bg-[#06122d]/90 px-4 py-4 text-slate-300">
-      <span>{label}</span>
-      <span className="text-lg font-semibold text-white">{value}</span>
-    </div>
   );
 }
 
