@@ -7,8 +7,8 @@ export default function CrimsonExperience({children}){
  const [entered,setEntered]=useState(false),[audio,setAudio]=useState(false);
  const hero=useRef(null),gate=useRef(null),heading=useRef(null),contentRef=useRef(null);
  useEffect(()=>{gate.current?.focus();return()=>disposeAudio()},[]);
- useEffect(()=>{if(contentRef.current)contentRef.current.inert=!entered},[entered]);
- useEffect(()=>{if(!entered)return;heading.current?.focus({preventScroll:true});if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ctx=gsap.context(()=>gsap.from('.cr-reveal',{y:24,opacity:0,duration:.9,stagger:.13,ease:'power3.out'}),hero);return()=>ctx.revert()},[entered]);
+ useEffect(()=>{if(contentRef.current)contentRef.current.inert=!entered;if(!entered){const previous=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=previous}}},[entered]);
+ useEffect(()=>{if(!entered)return;heading.current?.focus({preventScroll:true});const target=document.getElementById(location.hash.slice(1));if(target)requestAnimationFrame(()=>target.scrollIntoView());if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const ctx=gsap.context(()=>gsap.from('.cr-reveal',{y:24,opacity:0,duration:.9,stagger:.13,ease:'power3.out'}),hero);return()=>ctx.revert()},[entered]);
  useEffect(()=>{const onVisibility=()=>{if(document.hidden)pauseAudio();else if(audio)enableAudio().catch(()=>setAudio(false))};document.addEventListener('visibilitychange',onVisibility);return()=>document.removeEventListener('visibilitychange',onVisibility)},[audio]);
  async function enter(withSound){setEntered(true);if(withSound){try{setAudio(await enableAudio());sound()}catch{setAudio(false)}}}
  async function toggle(){if(audio){muteAudio();setAudio(false)}else{try{setAudio(await enableAudio());sound()}catch{setAudio(false)}}}
