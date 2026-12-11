@@ -1,12 +1,12 @@
 ﻿import { useEffect, useState } from "react";
 import Contact from "../components/Contact";
-import Hero from "../components/Hero";
+import AboutExperience from "../crimson/AboutExperience";
 import PortfolioUpgrade from "../components/PortfolioUpgrade";
 import Skills from "../components/Skills";
 import WhyHire from "../components/WhyHire";
 
 const navLinks = [
-  { href: "#home", label: "Home" },
+  { href: "#digital-identity", label: "Home" },
   { href: "#about", label: "About" },
   { href: "#skills", label: "Skills" },
   { href: "#projects", label: "Projects" },
@@ -18,7 +18,7 @@ const navLinks = [
 ];
 
 export default function Home() {
-  const [activeSection, setActiveSection] = useState("#home");
+  const [activeSection, setActiveSection] = useState("#digital-identity");
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -133,7 +133,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3 sm:px-10">
           <div className="flex items-center justify-between gap-4">
             <a
-              href="#home"
+              href="#digital-identity"
               className="group relative inline-flex items-center gap-3 rounded-full border border-cyan-500/20 bg-[#071427]/80 px-3 py-2 text-white shadow-lg shadow-cyan-500/10 backdrop-blur-sm transition-all duration-300 hover:border-cyan-400/40 hover:bg-cyan-500/10 animate-fade-in-up"
               style={{ animationDelay: "0.12s" }}
             >
@@ -167,7 +167,7 @@ export default function Home() {
       </header>
 
       <main className="overflow-hidden animate-fade-in-up" style={{ animationDelay: '0.15s' }}>
-        <Hero />
+        <AboutExperience />
         <Skills />
         <PortfolioUpgrade />
         <WhyHire />
