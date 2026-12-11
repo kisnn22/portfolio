@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import * as THREE from 'three';
-import './phase2.css';
+import '../crimson/phase2.css';
 const skillGroups = [
   {
     title: "Frontend",
@@ -42,16 +42,16 @@ export default function Skills(){
  const ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:colors[i],transparent:true,opacity:.3}));orbit.add(ring);rings.push(ring);
  group.skills.forEach((_,j)=>{const angle=j*2*Math.PI/group.skills.length+i;const mesh=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),new THREE.MeshBasicMaterial({color:colors[i]}));mesh.position.set(radius*Math.cos(angle),radius*Math.sin(angle),0);mesh.userData.group=i;orbit.add(mesh);nodes.push(mesh)});
  });
- const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let visible=true,frame=0,last=0;
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let visible=false,frame=0,last=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.position.z=camera.aspect<1?13/camera.aspect:13;camera.updateProjectionMatrix();renderer.setSize(w,h)}
  const ro=new ResizeObserver(resize);ro.observe(el);resize();
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
  function pick(e){const b=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(nodes)[0];if(hit)choose(hit.object.userData.group)}
  renderer.domElement.addEventListener('click',pick);
- function draw(t){frame=requestAnimationFrame(draw);const dt=Math.min((t-last)/1000,.05);last=t;if(!visible||document.hidden)return;if(!reduced.matches&&!stop.current){system.rotation.y+=dt*.22;system.rotation.x+=dt*.07}rings.forEach((r,i)=>r.material.opacity=i===selected.current?.85:.2);nodes.forEach(n=>n.scale.setScalar(n.userData.group===selected.current?1.65:1));renderer.render(scene,camera)}
+ function draw(t){frame=requestAnimationFrame(draw);const dt=Math.min((t-last)/1000,.05);last=t;if(!visible||document.hidden)return;if(!reduced.matches&&!stop.current){system.rotation.y+=dt*.22;system.rotation.x+=dt*.07}rings.forEach((r,i)=>r.material.opacity=i===selected.current ? .85 : .2);nodes.forEach(n=>n.scale.setScalar(n.userData.group===selected.current?1.65:1));renderer.render(scene,camera)}
  frame=requestAnimationFrame(draw);
- return()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();renderer.domElement.removeEventListener('click',pick);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});renderer.dispose();renderer.domElement.remove()};
+ return()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();renderer.domElement.removeEventListener('click',pick);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove()};
  },[]);
  return <section id="skills" className="cr-chapter" aria-labelledby="skills-title"><p className="cr-kicker">03 / THE TECHNOLOGY UNIVERSE</p><h2 id="skills-title">Skills in orbit<span>.</span></h2><p>Explore four connected technology systems.</p><div className="cr-universe-grid"><div className="cr-universe"><div ref={host} className="cr-space" aria-hidden="true"/>{!available&&<p className="cr-space-fallback">3D unavailable. Explore the categories alongside.</p>}<div className="cr-universe-caption">SELECT A PLANET OR CATEGORY {available&&<button onClick={toggle}>{paused?'Resume orbit':'Pause orbit'}</button>}</div></div><div><div className="cr-chapter-tabs">{skillGroups.map((g,i)=><button key={g.title} aria-pressed={active===i} onClick={()=>choose(i)}>{g.title}</button>)}</div><article className="cr-story" aria-live="polite"><p className="cr-kicker">SYSTEM 0{active+1}</p><h3>{skillGroups[active].title}</h3><ul className="cr-skill-list">{skillGroups[active].skills.map(s=><li key={s}>{s}</li>)}</ul></article></div></div></section>
 }
