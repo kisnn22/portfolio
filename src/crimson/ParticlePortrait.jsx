@@ -6,7 +6,7 @@ export default function ParticlePortrait({active}){
  useEffect(()=>{running.current=active},[active]);
  useEffect(()=>{
  const el=host.current;if(!el||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
- let renderer,geometry,material,frame,observer,dead=false;
+ let renderer,geometry,material,frame,observer,visibility,visible=false,dead=false;
  const image=new Image(); const pointer=new THREE.Vector2(99,99);
  const move=e=>{const r=el.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*3-1.5,1.5-(e.clientY-r.top)/r.height*3)};
  const leave=()=>pointer.set(99,99);
@@ -21,11 +21,11 @@ export default function ParticlePortrait({active}){
  geometry=new THREE.BufferGeometry();for(const [key,value] of [['position',pos],['scattered',scatter],['tint',colors]])geometry.setAttribute(key,new THREE.Float32BufferAttribute(value,3));
  material=new THREE.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,transparent:true,depthWrite:false,uniforms:{uProgress:{value:0},uTime:{value:0},uDpr:{value:renderer.getPixelRatio()},uPointer:{value:pointer}}});
  const points=new THREE.Points(geometry,material);points.frustumCulled=false;scene.add(points);
- const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=Math.max(4.5,4.5/aspect*0.7/camera.aspect);camera.updateProjectionMatrix()};observer=new ResizeObserver(resize);observer.observe(el);resize();
- let progress=0;const start=performance.now();const tick=now=>{if(dead)return;frame=requestAnimationFrame(tick);if(document.hidden)return;const rect=el.getBoundingClientRect();const target=running.current?Math.max(0,Math.min(1,1+rect.top/Math.max(rect.height*.65,1))):0;progress+=(target-progress)*.045;material.uniforms.uProgress.value=progress;material.uniforms.uTime.value=(now-start)/1000;points.rotation.y+=(Math.max(-.15,Math.min(.15,pointer.x*.08))*(pointer.x===99?0:1)-points.rotation.y)*.04;renderer.render(scene,camera)};frame=requestAnimationFrame(tick);setReady(true);
+ const resize=()=>{const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.position.z=Math.max(4.5,4.5/aspect*0.7/camera.aspect);camera.updateProjectionMatrix()};observer=new ResizeObserver(resize);observer.observe(el);resize();visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});visibility.observe(el);
+ let progress=0;const start=performance.now();const tick=now=>{if(dead)return;frame=requestAnimationFrame(tick);if(document.hidden||!visible||!running.current)return;const rect=el.getBoundingClientRect();const target=running.current?Math.max(0,Math.min(1,1+rect.top/Math.max(rect.height*.65,1))):0;progress+=(target-progress)*.045;material.uniforms.uProgress.value=progress;material.uniforms.uTime.value=(now-start)/1000;points.rotation.y+=(Math.max(-.15,Math.min(.15,pointer.x*.08))*(pointer.x===99?0:1)-points.rotation.y)*.04;renderer.render(scene,camera)};frame=requestAnimationFrame(tick);setReady(true);
  }catch{renderer?.dispose();renderer?.domElement.remove();}};
  image.src=import.meta.env.BASE_URL+'profile.png';el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);
- return()=>{dead=true;cancelAnimationFrame(frame);observer?.disconnect();geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.domElement.remove();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave)};
+ return()=>{dead=true;cancelAnimationFrame(frame);observer?.disconnect();visibility?.disconnect();geometry?.dispose();material?.dispose();renderer?.dispose();renderer?.forceContextLoss();renderer?.domElement.remove();el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave)};
  },[]);
  return <div className="cr-portrait" ref={host}><img className={ready?'cr-hidden':''} src={import.meta.env.BASE_URL+'profile.png'} alt="Kishan Chauhan" /></div>;
 }
