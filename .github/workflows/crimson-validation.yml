@@ -18,3 +18,13 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: test -f dist/index.html
+      - name: Verify local preview response
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/crimson-preview.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --fail --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4173/ -o /tmp/crimson-index.html
+          grep -q 'Beyond the Code' /tmp/crimson-index.html
+          curl --fail http://127.0.0.1:4173/profile.png -o /tmp/crimson-profile.png
+          curl --fail http://127.0.0.1:4173/resume.pdf -o /tmp/crimson-resume.pdf
+          head -c 5 /tmp/crimson-resume.pdf | grep -q '%PDF-'
