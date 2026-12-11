@@ -1,6 +1,6 @@
-﻿import { motion } from "framer-motion";
-import InteractiveTilt from "./InteractiveTilt";
-
+import {useEffect,useRef,useState} from 'react';
+import * as THREE from 'three';
+import './phase2.css';
 const skillGroups = [
   {
     title: "Frontend",
@@ -20,89 +20,38 @@ const skillGroups = [
   },
 ];
 
-const skillIconDomains = {
-  React: "react.dev",
-  "Tailwind CSS": "tailwindcss.com",
-  "Framer Motion": "motion.dev",
-  "Responsive Design": "developer.mozilla.org",
-  "Three.js": "threejs.org",
-  "Node.js": "nodejs.org",
-  Express: "expressjs.com",
-  "REST & GraphQL APIs": "graphql.org",
-  "Authentication (JWT/OAuth)": "auth0.com",
-  WebSockets: "socket.io",
-  MongoDB: "mongodb.com",
-  PostgreSQL: "postgresql.org",
-  "Cloud Deployments (Vercel/Netlify)": "vercel.com",
-  Docker: "docker.com",
-  "CI/CD Basics": "github.com",
-  Git: "git-scm.com",
-  Vite: "vite.dev",
-  "ESLint/Prettier": "eslint.org",
-  Postman: "postman.com",
-  "VS Code": "code.visualstudio.com",
-};
 
-const getSkillIcon = (skill) => {
-  const domain = skillIconDomains[skill] || "developer.mozilla.org";
-  return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-};
-
-export default function Skills() {
-  return (
-    <section id="skills" className="relative overflow-hidden px-6 py-24 sm:px-10 lg:px-16">
-      <div className="absolute left-8 top-10 h-44 w-44 rounded-full bg-sky-500/10 blur-3xl" />
-      <div className="absolute right-0 top-20 h-56 w-56 rounded-full bg-violet-500/10 blur-3xl" />
-      <div className="mx-auto max-w-7xl">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="mb-12"
-        >
-          <div className="flex flex-col gap-6">
-            <div>
-              <h2 className="text-4xl font-bold text-white md:text-5xl lg:text-6xl">Skills</h2>
-            </div>
-          </div>
-        </motion.div>
-
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4">
-          {skillGroups.map((group, index) => (
-            <InteractiveTilt
-              key={group.title}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ delay: index * 0.1, duration: 0.5 }}
-              whileHover={{ y: -10 }}
-              className="glass-elevated rounded-[32px] border border-white/10 p-6 transition-all duration-300 hover:shadow-sky-500/20"
-              maxTilt={8}
-            >
-              <h3 className="text-xl font-semibold text-white">{group.title}</h3>
-              <div className="mt-6 grid grid-cols-1 gap-3">
-                {group.skills.map((skill) => (
-                  <motion.span
-                    key={skill}
-                    whileHover={{ y: -4, scale: 1.02, rotateX: 3 }}
-                    transition={{ type: "spring", stiffness: 220 }}
-                    className="inline-flex w-full items-center gap-2 rounded-full border border-white/10 bg-[#071730]/60 px-4 py-2.5 text-sm leading-snug text-slate-200 shadow-sm shadow-slate-950/20 transition-all duration-300 hover:border-cyan-300/40 hover:bg-cyan-500/10 hover:text-white"
-                    style={{ transformStyle: "preserve-3d" }}
-                  >
-                    <img
-                      src={getSkillIcon(skill)}
-                      alt={`${skill} icon`}
-                      className="h-4 w-4 shrink-0 rounded-sm object-contain"
-                      loading="lazy"
-                    />
-                    <span className="break-words">{skill}</span>
-                  </motion.span>
-                ))}
-              </div>
-            </InteractiveTilt>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+const colors=[0xe63960,0xd7ad80,0x9f739f,0xf5e9dc];
+export default function Skills(){
+ const host=useRef(null), selected=useRef(0), [active,setActive]=useState(0),[available,setAvailable]=useState(true),[paused,setPaused]=useState(false);
+ const stop=useRef(false);
+ function choose(i){selected.current=i;setActive(i)}
+ function toggle(){stop.current=!stop.current;setPaused(stop.current)}
+ useEffect(()=>{
+ const el=host.current;let renderer;
+ try{renderer=new THREE.WebGLRenderer({alpha:true,antialias:true})}catch{setAvailable(false);return}
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(48,1,.1,100);camera.position.set(0,0,13);
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));el.appendChild(renderer.domElement);
+ const system=new THREE.Group();scene.add(system);
+ const core=new THREE.Mesh(new THREE.IcosahedronGeometry(.65,1),new THREE.MeshBasicMaterial({color:0xe63960,wireframe:true}));system.add(core);
+ const nodes=[],rings=[];
+ skillGroups.forEach((group,i)=>{
+ const orbit=new THREE.Group();orbit.rotation.set(.45+i*.35,i*.7,.2*i);system.add(orbit);
+ const radius=1.6+i*.85;
+ const points=Array.from({length:97},(_,j)=>new THREE.Vector3(radius*Math.cos(j*Math.PI/48),radius*Math.sin(j*Math.PI/48),0));
+ const ring=new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),new THREE.LineBasicMaterial({color:colors[i],transparent:true,opacity:.3}));orbit.add(ring);rings.push(ring);
+ group.skills.forEach((_,j)=>{const angle=j*2*Math.PI/group.skills.length+i;const mesh=new THREE.Mesh(new THREE.SphereGeometry(.14,12,8),new THREE.MeshBasicMaterial({color:colors[i]}));mesh.position.set(radius*Math.cos(angle),radius*Math.sin(angle),0);mesh.userData.group=i;orbit.add(mesh);nodes.push(mesh)});
+ });
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let visible=true,frame=0,last=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function resize(){const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.position.z=camera.aspect<1?13/camera.aspect:13;camera.updateProjectionMatrix();renderer.setSize(w,h)}
+ const ro=new ResizeObserver(resize);ro.observe(el);resize();
+ const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting});io.observe(el);
+ function pick(e){const b=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(nodes)[0];if(hit)choose(hit.object.userData.group)}
+ renderer.domElement.addEventListener('click',pick);
+ function draw(t){frame=requestAnimationFrame(draw);const dt=Math.min((t-last)/1000,.05);last=t;if(!visible||document.hidden)return;if(!reduced.matches&&!stop.current){system.rotation.y+=dt*.22;system.rotation.x+=dt*.07}rings.forEach((r,i)=>r.material.opacity=i===selected.current?.85:.2);nodes.forEach(n=>n.scale.setScalar(n.userData.group===selected.current?1.65:1));renderer.render(scene,camera)}
+ frame=requestAnimationFrame(draw);
+ return()=>{cancelAnimationFrame(frame);ro.disconnect();io.disconnect();renderer.domElement.removeEventListener('click',pick);scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});renderer.dispose();renderer.domElement.remove()};
+ },[]);
+ return <section id="skills" className="cr-chapter" aria-labelledby="skills-title"><p className="cr-kicker">03 / THE TECHNOLOGY UNIVERSE</p><h2 id="skills-title">Skills in orbit<span>.</span></h2><p>Explore four connected technology systems.</p><div className="cr-universe-grid"><div className="cr-universe"><div ref={host} className="cr-space" aria-hidden="true"/>{!available&&<p className="cr-space-fallback">3D unavailable. Explore the categories alongside.</p>}<div className="cr-universe-caption">SELECT A PLANET OR CATEGORY {available&&<button onClick={toggle}>{paused?'Resume orbit':'Pause orbit'}</button>}</div></div><div><div className="cr-chapter-tabs">{skillGroups.map((g,i)=><button key={g.title} aria-pressed={active===i} onClick={()=>choose(i)}>{g.title}</button>)}</div><article className="cr-story" aria-live="polite"><p className="cr-kicker">SYSTEM 0{active+1}</p><h3>{skillGroups[active].title}</h3><ul className="cr-skill-list">{skillGroups[active].skills.map(s=><li key={s}>{s}</li>)}</ul></article></div></div></section>
 }
