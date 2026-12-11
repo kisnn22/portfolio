@@ -28,3 +28,18 @@ jobs:
           curl --fail http://127.0.0.1:4173/profile.png -o /tmp/crimson-profile.png
           curl --fail http://127.0.0.1:4173/resume.pdf -o /tmp/crimson-resume.pdf
           head -c 5 /tmp/crimson-resume.pdf | grep -q '%PDF-'
+      - name: Package offline-hosted preview
+        run: |
+          cat > dist/START-PREVIEW.txt <<'EOF'
+          Crimson Experience — local preview
+          Serve this directory with a local HTTP server, for example:
+          python -m http.server 8000
+          Open http://localhost:8000 in your browser.
+          No production deployment is involved.
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: crimson-preview
+          path: dist/
+          retention-days: 3
+          if-no-files-found: error
